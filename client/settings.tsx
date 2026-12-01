@@ -2,7 +2,7 @@ import { type PluginSurfaceProps, useSettings, useTranslation } from "@getpaseo/
 import { SettingsInput, SettingsSection, SettingsSwitch } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { btwSettingsDefinition } from "../shared/settings";
+import { btwSettingsDefinition, type BtwSettings } from "../shared/settings";
 import { messages } from "./messages";
 
 export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
@@ -35,9 +35,9 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
     [theme, layout.compact],
   );
 
-  const save = (patch: Partial<Record<"autoArchive" | "idleMinutes" | "contextMessages" | "attachToMain", unknown>>) => {
+  const save = (patch: Partial<BtwSettings>) => {
     if (!ready || !values) return;
-    void settings.save({ ...values, ...patch } as typeof values, settings.revision);
+    void settings.save({ ...values, ...patch }, settings.revision);
   };
 
   const scheduleIntSave = (field: "idleMinutes" | "contextMessages", text: string, max: number) => {
