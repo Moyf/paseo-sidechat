@@ -59,6 +59,23 @@
     "abnormalEnd": "旁路会话异常结束（{{detail}}）"
   },
   "settings": {
+    "appearanceSection": "回答外观",
+    "appearanceInfo": "只影响 btw 面板里的回答渲染，实时生效",
+    "customMarkdownSwitch": "使用自定义 Markdown 渲染器",
+    "customMarkdownHint": "关闭时使用 Paseo 原生 Markdown 渲染器；开启后支持 ==高亮== 语法，并可自定义标题、加粗与高亮颜色",
+    "headingColor": "标题颜色",
+    "boldColor": "加粗颜色",
+    "highlightColor": "高亮颜色",
+    "preview": "预览",
+    "previewMarkdown": "### 标题样式\n正文里可以有**加粗文字**、==高亮文字==和`行内代码`。\n- 列表项带**加粗**\n- 列表项带==高亮==",
+    "colorModes": {
+      "default": "跟随主题",
+      "accent": "强调色",
+      "muted": "弱化色",
+      "success": "成功绿",
+      "warning": "警示黄",
+      "danger": "危险红"
+    },
     "lifecycleSection": "线程回收",
     "lifecycleInfo": "btw 线程是同一会话的连续多轮问答",
     "attachSwitch": "线程挂靠主会话",

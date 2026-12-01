@@ -1,10 +1,12 @@
 import type { PluginAgentPanelProps } from "@getpaseo/plugin/client";
-import { useAgent, usePaseo, useRpc, useTabState, useTranslation } from "@getpaseo/plugin/client";
+import { useAgent, usePaseo, useRpc, useSettings, useTabState, useTranslation } from "@getpaseo/plugin/client";
 import { Markdown } from "@getpaseo/plugin/client/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { z } from "zod";
 import { btwAsk, btwClear, btwStatus, btwModeSchema, type BtwMode, type BtwQuestion } from "../shared/contracts";
+import { btwSettingsDefinition } from "../shared/settings";
+import { MarkdownView } from "./markdown";
 import { messages } from "./messages";
 
 interface ModelOption {
@@ -39,6 +41,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   const statusRpc = useRpc(btwStatus);
   const clearRpc = useRpc(btwClear);
   const { t, locale } = useTranslation(messages);
+  const settings = useSettings(btwSettingsDefinition);
+  const useCustomMarkdown = settings.status === "ready" && settings.values.useCustomMarkdown;
 
   const agent = useAgent(agentId, (value) => ({
     title: value.title,
@@ -456,7 +460,11 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
                 <Text style={styles.errorText}>{t("panel.errorPrefix")}{describeError(question.error ?? "?")}</Text>
               ) : null}
               {question.answer.length > 0 ? (
-                <Markdown>{question.answer}</Markdown>
+                useCustomMarkdown ? (
+                  <MarkdownView markdown={question.answer} theme={theme} compact={layout.compact} />
+                ) : (
+                  <Markdown>{question.answer}</Markdown>
+                )
               ) : null}
               <View style={styles.metaRow}>
                 <Text style={styles.metaText}>

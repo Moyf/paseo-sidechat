@@ -59,6 +59,23 @@
     "abnormalEnd": "The side thread ended unexpectedly ({{detail}})"
   },
   "settings": {
+    "appearanceSection": "Answer appearance",
+    "appearanceInfo": "How answers render inside the BTW panel, applied live",
+    "customMarkdownSwitch": "Use custom Markdown renderer",
+    "customMarkdownHint": "When off, answers use Paseo's native Markdown renderer. Turn on for ==highlight== syntax and custom heading, bold, and highlight colors",
+    "headingColor": "Heading color",
+    "boldColor": "Bold color",
+    "highlightColor": "Highlight color",
+    "preview": "Preview",
+    "previewMarkdown": "### Heading style\nBody text can have **bold**, ==highlight==, and `inline code`.\n- List item with **bold**\n- List item with ==highlight==",
+    "colorModes": {
+      "default": "Theme default",
+      "accent": "Accent",
+      "muted": "Muted",
+      "success": "Success",
+      "warning": "Warning",
+      "danger": "Danger"
+    },
     "lifecycleSection": "Thread lifecycle",
     "lifecycleInfo": "A btw thread is one continuous multi-turn conversation",
     "attachSwitch": "Attach threads to the main session",
