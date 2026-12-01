@@ -1,11 +1,11 @@
 import type { PluginAgentPanelProps } from "@getpaseo/plugin/client";
 import { useAgent, usePaseo, useRpc, useTabState, useTranslation } from "@getpaseo/plugin/client";
+import { Markdown } from "@getpaseo/plugin/client/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { z } from "zod";
 import { btwAsk, btwClear, btwStatus, btwModeSchema, type BtwMode, type BtwQuestion } from "../shared/contracts";
 import { messages } from "./messages";
-import { MarkdownView } from "./markdown";
 
 interface ModelOption {
   id: string;
@@ -456,7 +456,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
                 <Text style={styles.errorText}>{t("panel.errorPrefix")}{describeError(question.error ?? "?")}</Text>
               ) : null}
               {question.answer.length > 0 ? (
-                <MarkdownView markdown={question.answer} theme={theme} compact={layout.compact} />
+                <Markdown>{question.answer}</Markdown>
               ) : null}
               <View style={styles.metaRow}>
                 <Text style={styles.metaText}>

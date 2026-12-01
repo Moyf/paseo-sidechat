@@ -27,7 +27,7 @@ The main agent never receives a message, and nothing is appended to its timeline
 - Model picker with text search; defaults to the model the session currently uses. Switching models starts a new thread on the next question.
 - Live strip above the input shows the running question's streaming answer.
 - The reply lock, model pick and ask/work mode survive app reloads with the tab.
-- Interface text follows the app language (English or Simplified Chinese) and updates live when the language changes. Answer appearance (heading, bold and highlight colors) is configurable in the plugin settings.
+- Interface text follows the app language (English or Simplified Chinese) and updates live when the language changes. Answers render with Paseo's native Markdown renderer.
 
 ## Settings
 

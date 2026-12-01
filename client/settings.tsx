@@ -1,12 +1,9 @@
 import { type PluginSurfaceProps, useSettings, useTranslation } from "@getpaseo/plugin/client";
-import { SettingsInput, SettingsSection, SettingsSelect, SettingsSwitch } from "@getpaseo/plugin/client/ui";
+import { SettingsInput, SettingsSection, SettingsSwitch } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { btwSettingsDefinition, colorModeSchema, type ColorMode } from "../shared/settings";
+import { btwSettingsDefinition } from "../shared/settings";
 import { messages } from "./messages";
-import { MarkdownView } from "./markdown";
-
-const COLOR_MODES: readonly ColorMode[] = ["default", "accent", "muted", "success", "warning", "danger"];
 
 export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
   const settings = useSettings(btwSettingsDefinition);
@@ -17,7 +14,6 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
 
   const values = settings.status === "ready" ? settings.values : null;
   const ready = settings.status === "ready";
-  const previewMarkdown = t("settings.previewMarkdown");
 
   useEffect(() => {
     if (ready && values) {
@@ -35,19 +31,11 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
         gap: 12,
       },
       error: { color: theme.colors.statusDanger, fontSize: layout.compact ? 12 : 13 },
-      previewLabel: { color: theme.colors.foregroundMuted, fontSize: layout.compact ? 11 : 12, marginBottom: 4 },
-      preview: {
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        backgroundColor: theme.colors.surface0,
-        padding: layout.compact ? 10 : 14,
-      },
     }),
     [theme, layout.compact],
   );
 
-  const save = (patch: Partial<Record<"autoArchive" | "idleMinutes" | "contextMessages" | "attachToMain" | "headingColor" | "boldColor" | "highlightColor", unknown>>) => {
+  const save = (patch: Partial<Record<"autoArchive" | "idleMinutes" | "contextMessages" | "attachToMain", unknown>>) => {
     if (!ready || !values) return;
     void settings.save({ ...values, ...patch } as typeof values, settings.revision);
   };
@@ -60,29 +48,8 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
     saveTimer.current = setTimeout(() => save({ [field]: clamped }), 600);
   };
 
-  const colorSelect = (label: string, field: "headingColor" | "boldColor" | "highlightColor") => (
-    <SettingsSelect
-      label={label}
-      value={values?.[field] ?? "default"}
-      options={COLOR_MODES.map((mode) => ({ label: t(`settings.colorModes.${mode}`), value: mode }))}
-      onValueChange={(value) => save({ [field]: value })}
-      disabled={!ready}
-    />
-  );
-
   return (
     <View style={styles.screen}>
-      <SettingsSection title={t("settings.appearanceSection")} info={t("settings.appearanceInfo")}>
-        {colorSelect(t("settings.headingColor"), "headingColor")}
-        {colorSelect(t("settings.boldColor"), "boldColor")}
-        {colorSelect(t("settings.highlightColor"), "highlightColor")}
-        <View>
-          <Text style={styles.previewLabel}>{t("settings.preview")}</Text>
-          <View style={styles.preview}>
-            <MarkdownView markdown={previewMarkdown} theme={theme} compact={layout.compact} />
-          </View>
-        </View>
-      </SettingsSection>
       <SettingsSection title={t("settings.lifecycleSection")} info={t("settings.lifecycleInfo")}>
         <SettingsSwitch
           label={t("settings.attachSwitch")}

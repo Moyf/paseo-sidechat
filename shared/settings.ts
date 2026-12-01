@@ -1,30 +1,30 @@
 import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 
-export const colorModeSchema = z.enum(["default", "accent", "muted", "success", "warning", "danger"]);
-export type ColorMode = z.infer<typeof colorModeSchema>;
+const DROPPED_KEYS = new Set([
+  "language",
+  "headingColor",
+  "boldColor",
+  "highlightColor",
+  "highlightBgColor",
+]);
 
 export const btwSettingsDefinition = defineSettings({
   id: "btw-settings",
   scope: "host",
-  version: 7,
+  version: 8,
   schema: z.object({
     autoArchive: z.boolean().default(false),
     idleMinutes: z.number().int().min(1).max(1440).default(10),
     contextMessages: z.number().int().min(1).max(50).default(8),
     attachToMain: z.boolean().default(true),
-    headingColor: colorModeSchema.default("default"),
-    boldColor: colorModeSchema.default("default"),
-    highlightColor: colorModeSchema.default("default"),
-    highlightBgColor: colorModeSchema.default("accent"),
   }),
-  // v7 dropped the plugin-managed language override; UI text now follows the app language
+  // v7 dropped language; v8 dropped custom markdown colors after adopting host <Markdown>
   migrate: (values) => {
-    if (typeof values === "object" && values !== null && "language" in values) {
-      const { language: _dropped, ...rest } = values as Record<string, unknown>;
-      return rest;
-    }
-    return values;
+    if (typeof values !== "object" || values === null) return values;
+    return Object.fromEntries(
+      Object.entries(values as Record<string, unknown>).filter(([key]) => !DROPPED_KEYS.has(key)),
+    );
   },
 });
 
