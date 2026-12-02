@@ -27,10 +27,11 @@ The main agent never receives a message, and nothing is appended to its timeline
 - Model picker with text search; defaults to the model the session currently uses. Switching models starts a new thread on the next question.
 - Live strip above the input shows the running question's streaming answer.
 - The reply lock, model pick and ask/work mode survive app reloads with the tab.
-- Interface text follows the app language (English or Simplified Chinese) and updates live when the language changes. Answer appearance (heading, bold and highlight colors) is configurable in the plugin settings.
+- Interface text follows the app language (English or Simplified Chinese) and updates live when the language changes. Answers use Paseo's native Markdown renderer by default, with an optional custom renderer in the plugin settings for `==highlight==` syntax and custom heading, bold, and highlight colors.
 
 ## Settings
 
+- Use custom Markdown renderer (default off). When on, enables `==highlight==` syntax and custom heading, bold, and highlight colors.
 - Attach threads to the main session (default on).
 - Idle auto-archive with a configurable timeout (default off).
 - Context message count read from the main session (default 8).

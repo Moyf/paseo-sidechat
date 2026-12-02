@@ -61,6 +61,8 @@
   "settings": {
     "appearanceSection": "Answer appearance",
     "appearanceInfo": "How answers render inside the BTW panel, applied live",
+    "customMarkdownSwitch": "Use custom Markdown renderer",
+    "customMarkdownHint": "When off, answers use Paseo's native Markdown renderer. Turn on for ==highlight== syntax and custom heading, bold, and highlight colors",
     "headingColor": "Heading color",
     "boldColor": "Bold color",
     "highlightColor": "Highlight color",

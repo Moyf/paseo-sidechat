@@ -2,9 +2,9 @@ import { type PluginSurfaceProps, useSettings, useTranslation } from "@getpaseo/
 import { SettingsInput, SettingsSection, SettingsSelect, SettingsSwitch } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { btwSettingsDefinition, colorModeSchema, type ColorMode } from "../shared/settings";
-import { messages } from "./messages";
+import { btwSettingsDefinition, type BtwSettings, type ColorMode } from "../shared/settings";
 import { MarkdownView } from "./markdown";
+import { messages } from "./messages";
 
 const COLOR_MODES: readonly ColorMode[] = ["default", "accent", "muted", "success", "warning", "danger"];
 
@@ -17,6 +17,7 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
 
   const values = settings.status === "ready" ? settings.values : null;
   const ready = settings.status === "ready";
+  const useCustomMarkdown = values?.useCustomMarkdown ?? false;
   const previewMarkdown = t("settings.previewMarkdown");
 
   useEffect(() => {
@@ -47,9 +48,9 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
     [theme, layout.compact],
   );
 
-  const save = (patch: Partial<Record<"autoArchive" | "idleMinutes" | "contextMessages" | "attachToMain" | "headingColor" | "boldColor" | "highlightColor", unknown>>) => {
+  const save = (patch: Partial<BtwSettings>) => {
     if (!ready || !values) return;
-    void settings.save({ ...values, ...patch } as typeof values, settings.revision);
+    void settings.save({ ...values, ...patch }, settings.revision);
   };
 
   const scheduleIntSave = (field: "idleMinutes" | "contextMessages", text: string, max: number) => {
@@ -73,15 +74,24 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
   return (
     <View style={styles.screen}>
       <SettingsSection title={t("settings.appearanceSection")} info={t("settings.appearanceInfo")}>
-        {colorSelect(t("settings.headingColor"), "headingColor")}
-        {colorSelect(t("settings.boldColor"), "boldColor")}
-        {colorSelect(t("settings.highlightColor"), "highlightColor")}
-        <View>
-          <Text style={styles.previewLabel}>{t("settings.preview")}</Text>
-          <View style={styles.preview}>
-            <MarkdownView markdown={previewMarkdown} theme={theme} compact={layout.compact} />
+        <SettingsSwitch
+          label={t("settings.customMarkdownSwitch")}
+          hint={t("settings.customMarkdownHint")}
+          value={useCustomMarkdown}
+          onValueChange={(value) => save({ useCustomMarkdown: value })}
+          disabled={!ready}
+        />
+        {useCustomMarkdown ? colorSelect(t("settings.headingColor"), "headingColor") : null}
+        {useCustomMarkdown ? colorSelect(t("settings.boldColor"), "boldColor") : null}
+        {useCustomMarkdown ? colorSelect(t("settings.highlightColor"), "highlightColor") : null}
+        {useCustomMarkdown ? (
+          <View>
+            <Text style={styles.previewLabel}>{t("settings.preview")}</Text>
+            <View style={styles.preview}>
+              <MarkdownView markdown={previewMarkdown} theme={theme} compact={layout.compact} />
+            </View>
           </View>
-        </View>
+        ) : null}
       </SettingsSection>
       <SettingsSection title={t("settings.lifecycleSection")} info={t("settings.lifecycleInfo")}>
         <SettingsSwitch

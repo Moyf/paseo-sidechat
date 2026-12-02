@@ -61,6 +61,8 @@
   "settings": {
     "appearanceSection": "回答外观",
     "appearanceInfo": "只影响 btw 面板里的回答渲染，实时生效",
+    "customMarkdownSwitch": "使用自定义 Markdown 渲染器",
+    "customMarkdownHint": "关闭时使用 Paseo 原生 Markdown 渲染器；开启后支持 ==高亮== 语法，并可自定义标题、加粗与高亮颜色",
     "headingColor": "标题颜色",
     "boldColor": "加粗颜色",
     "highlightColor": "高亮颜色",
