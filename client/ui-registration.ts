@@ -71,16 +71,16 @@ export function registerUi(context: PluginClientContext): () => void {
         for (const entry of page.entries) {
           const item = entry.item;
           if (item.type === "user_message") {
-            lines.push(`User: ${item.text}`);
+            lines.push(`${context.i18n.t(messages, "commands.forkUserPrefix")}${item.text}`);
           } else if (item.type === "assistant_message") {
-            lines.push(`Assistant: ${item.text}`);
+            lines.push(`${context.i18n.t(messages, "commands.forkAssistantPrefix")}${item.text}`);
           }
         }
         await paseo.workspaces.ref(agent.workspaceId).agents.create({
           config: {
             provider: agent.model ? `${agent.provider}/${agent.model}` : agent.provider,
           },
-          title: `Fork · ${agent.title ?? agent.id}`,
+          title: context.i18n.t(messages, "commands.forkTitle", { title: agent.title ?? agent.id }),
           prompt: args.trim() || undefined,
           attachments: [
             {
