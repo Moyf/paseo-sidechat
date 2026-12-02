@@ -44,7 +44,10 @@
     "forkDescription": "Fork this chat: clone the conversation into a parallel session; the original is untouched",
     "forkUsage": "Usage: /fork [first prompt]",
     "forkIntro": "Below is the full transcript of \"{{title}}\", the session you are continuing. It keeps running on its own and neither session affects the other.",
+    "forkTitle": "Fork · {{title}}",
     "forkTranscriptTitle": "Transcript · {{title}}",
+    "forkUserPrefix": "User: ",
+    "forkAssistantPrefix": "Assistant: ",
     "openPanel": "Open the side chat panel",
     "openSettings": "Open side chat settings"
   },
