@@ -87,30 +87,34 @@ export function registerUi(context: PluginClientContext): () => void {
       description: messages.message("commands.forkDescription"),
       argumentHint: messages.message("commands.forkArgumentHint"),
       context: "agent",
-      async onSubmit({ args, agent, paseo }) {
+      async onSubmit({ args, agent, paseo, rpc }) {
+        const commandMessages = await readCommandMessages(rpc);
+        const title = agent.title ?? agent.id;
         const page = await paseo.agents
           .ref(agent.id)
           .timeline.refetch({ direction: "tail", limit: 200, projection: "canonical" });
-        const lines: string[] = [context.i18n.t(messages, "commands.forkIntro", { title: agent.title ?? agent.id })];
+        const lines: string[] = [context.i18n.t(commandMessages, "commands.forkIntro", { title })];
+        const userPrefix = context.i18n.t(commandMessages, "commands.forkUserPrefix");
+        const assistantPrefix = context.i18n.t(commandMessages, "commands.forkAssistantPrefix");
         for (const entry of page.entries) {
           const item = entry.item;
           if (item.type === "user_message") {
-            lines.push(`User: ${item.text}`);
+            lines.push(`${userPrefix}: ${item.text}`);
           } else if (item.type === "assistant_message") {
-            lines.push(`Assistant: ${item.text}`);
+            lines.push(`${assistantPrefix}: ${item.text}`);
           }
         }
         await paseo.workspaces.ref(agent.workspaceId).agents.create({
           config: {
             provider: agent.model ? `${agent.provider}/${agent.model}` : agent.provider,
           },
-          title: `Fork · ${agent.title ?? agent.id}`,
+          title: context.i18n.t(commandMessages, "commands.forkTitle", { title }),
           prompt: args.trim() || undefined,
           attachments: [
             {
               type: "text",
               mimeType: "text/plain",
-              title: context.i18n.t(messages, "commands.forkTranscriptTitle", { title: agent.title ?? agent.id }),
+              title: context.i18n.t(commandMessages, "commands.forkTranscriptTitle", { title }),
               text: lines.join("\n\n"),
             },
           ],
@@ -124,7 +128,11 @@ export function registerUi(context: PluginClientContext): () => void {
       id: "open-btw",
       title: messages.message("commands.openPanel"),
       icon: "MessageCircleQuestion",
-      keywords: ["btw", "side", "sidechat", "ask", "旁路", "侧聊"],
+      keywords: [
+        "btw", "side", "sidechat", "ask",
+        "旁路", "侧聊",
+        "사이드 채팅",
+      ],
       context: "agent",
       onSelect({ openPanel }) {
         openPanel("sidechat", { location: "explorer" });
@@ -137,7 +145,11 @@ export function registerUi(context: PluginClientContext): () => void {
       id: "open-btw-settings",
       title: messages.message("commands.openSettings"),
       icon: "Settings2",
-      keywords: ["btw", "sidechat", "settings", "设置", "回收"],
+      keywords: [
+        "btw", "sidechat", "settings",
+        "设置", "回收",
+        "사이드 채팅 설정",
+      ],
       context: "global",
       onSelect({ openSettings }) {
         openSettings("settings");
