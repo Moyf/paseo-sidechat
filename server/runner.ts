@@ -134,9 +134,14 @@ export function reapOnce(paseo: PaseoApi): void {
   void reapStaleThreads(paseo);
 }
 
-export function startQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: string): void {
+export function startQuestion(
+  entry: QuestionEntry,
+  paseo: PaseoApi,
+  locale?: string,
+  workTitlePrefix?: string,
+): void {
   boundPaseo = paseo;
-  void runQuestion(entry, paseo, locale).catch((error) => {
+  void runQuestion(entry, paseo, locale, workTitlePrefix).catch((error) => {
     console.error("[btw] question runner crashed", entry.id, error);
     entry.status = "error";
     entry.error = error instanceof Error ? error.message : String(error);
@@ -145,7 +150,12 @@ export function startQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: st
   });
 }
 
-async function runQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: string): Promise<void> {
+async function runQuestion(
+  entry: QuestionEntry,
+  paseo: PaseoApi,
+  locale?: string,
+  workTitlePrefix?: string,
+): Promise<void> {
   entry.status = "running";
   try {
     const mainRef = await paseo.agents.ref(entry.agentId).refresh();
@@ -189,7 +199,16 @@ async function runQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: strin
             closeThread(entry.agentId, entry.mode);
             await archiveTemp(paseo, existing.id);
           }
-          await startThread(paseo, main.workspaceId, provider, model, main.currentModeId ?? null, entry, locale);
+          await startThread(
+            paseo,
+            main.workspaceId,
+            provider,
+            model,
+            main.currentModeId ?? null,
+            entry,
+            locale,
+            workTitlePrefix,
+          );
         }
       }
     }
@@ -300,12 +319,13 @@ async function startThread(
   mainModeId: string | null,
   entry: QuestionEntry,
   locale?: string,
+  workTitlePrefix?: string,
 ): Promise<void> {
   const work = entry.mode === "work";
   const context = await buildContext(paseo, entry.agentId, activeSettings.contextMessages);
   const prompt = buildPrompt(context, entry.question, entry.mode, resolveResponseLanguage(locale));
   const modeId = work ? mainModeId ?? undefined : await pickPlanMode(paseo, provider);
-  const prefix = work ? "[btw·干活]" : "[btw]";
+  const prefix = work ? workTitlePrefix ?? "[side]" : "[btw]";
 
   const handle = await paseo.workspaces.ref(workspaceId).agents.create({
     config: {

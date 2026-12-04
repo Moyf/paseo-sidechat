@@ -65,10 +65,17 @@ export function registerUi(context: PluginClientContext): () => void {
       context: "agent",
       async onSubmit({ args, agent, rpc, openPanel }) {
         const question = args.trim();
+        const commandMessages = await readCommandMessages(rpc);
         if (!question) {
-          throw new Error(context.i18n.t(await readCommandMessages(rpc), "commands.sideUsage"));
+          throw new Error(context.i18n.t(commandMessages, "commands.sideUsage"));
         }
-        await rpc(btwAsk, { agentId: agent.id, question, mode: "work", locale: context.i18n.locale });
+        await rpc(btwAsk, {
+          agentId: agent.id,
+          question,
+          mode: "work",
+          locale: context.i18n.locale,
+          workTitlePrefix: context.i18n.t(commandMessages, "commands.workTitlePrefix"),
+        });
         openPanel("sidechat", { location: "explorer" });
       },
     }),

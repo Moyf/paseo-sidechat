@@ -335,6 +335,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
           return t("errors.permissionAdvice");
         case "SIDECHAT_TIMEOUT":
           return t("errors.timeout");
+        case "SIDECHAT_INTERRUPTED_BY_RELOAD":
+          return t("errors.interruptedByReload");
         case "SIDECHAT_ABNORMAL_END":
           return t("errors.abnormalEnd", { detail });
         default:
@@ -357,13 +359,14 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
         mode: askMode,
         threadId: replyTarget ?? undefined,
         locale,
+        workTitlePrefix: askMode === "work" ? t("commands.workTitlePrefix") : undefined,
       });
       await refresh();
     } catch (error) {
       setAskError(error instanceof Error ? error.message : String(error));
       setInput(question);
     }
-  }, [input, askRpc, agentId, selectedModel, askMode, replyTarget, refresh]);
+  }, [input, askRpc, agentId, selectedModel, askMode, replyTarget, locale, t, refresh]);
 
   const clear = useCallback(async () => {
     const targetThreadId =

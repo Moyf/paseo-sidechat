@@ -32,6 +32,9 @@ function threadKey(agentId: string, mode: BtwMode): string {
   return `${agentId}::${mode}`;
 }
 
+/** Reload-interruption message that earlier versions persisted as plain Chinese text. */
+const LEGACY_RELOAD_ERROR = "回答随插件重载中断，可重新提问";
+
 let seq = 0;
 let loadedPromise: Promise<void> | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -51,9 +54,11 @@ export function ensureLoaded(): Promise<void> {
         // the process that owned these turns is gone
         status: q.status === "done" ? "done" : "error",
         answer: q.answer,
+        // language-neutral code; the panel translates it for display. Entries
+        // saved by earlier versions hold the Chinese literal; normalize it too.
         error:
-          q.status === "pending" || q.status === "running"
-            ? "回答随插件重载中断，可重新提问"
+          q.status === "pending" || q.status === "running" || q.error === LEGACY_RELOAD_ERROR
+            ? "SIDECHAT_INTERRUPTED_BY_RELOAD"
             : q.error,
         model: q.model,
         startedAt: q.startedAt,

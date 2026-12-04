@@ -50,7 +50,8 @@
     "forkIntro": "아래는 이어서 진행하려는 세션 \"{{title}}\"의 전체 대화 기록입니다. 원본 세션은 독립적으로 계속 진행되며, 두 세션은 서로 영향을 주지 않습니다.",
     "forkTranscriptTitle": "대화 기록 · {{title}}",
     "openPanel": "사이드 채팅 패널 열기",
-    "openSettings": "사이드 채팅 설정 열기"
+    "openSettings": "사이드 채팅 설정 열기",
+    "workTitlePrefix": "[side·작업]"
   },
   "errors": {
     "tooManyRunning": "너무 많은 btw 질문이 실행 중입니다. 잠시 후 다시 시도하세요",
@@ -60,7 +61,8 @@
     "permissionWork": "사이드 스레드가 권한 승인을 기다리고 있습니다. Paseo에서 권한 요청을 처리한 뒤 다시 질문하세요",
     "permissionAdvice": "사이드 스레드가 권한을 요청했습니다(도구를 사용하지 않아야 함). 중단합니다",
     "timeout": "답변 시간이 초과되었습니다",
-    "abnormalEnd": "사이드 스레드가 예기치 않게 종료되었습니다 ({{detail}})"
+    "abnormalEnd": "사이드 스레드가 예기치 않게 종료되었습니다 ({{detail}})",
+    "interruptedByReload": "플러그인을 다시 불러오면서 답변이 중단되었습니다. 다시 질문하세요"
   },
   "settings": {
     "uiLanguageLabel": "사이드 채팅 언어",

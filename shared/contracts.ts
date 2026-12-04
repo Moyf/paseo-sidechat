@@ -16,6 +16,8 @@ export const btwAsk = defineRpc({
     threadId: z.string().min(1).optional(),
     /** The app's locale (for example `ja`), so the answer uses the reader's language. */
     locale: z.string().min(1).max(40).optional(),
+    /** Localized prefix for a new work thread's title; the daemon falls back to `[side]` when omitted. */
+    workTitlePrefix: z.string().min(1).max(40).optional(),
   }),
   output: z.object({ questionId: z.string() }),
 });
