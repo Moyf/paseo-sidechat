@@ -1,14 +1,31 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { settingsRpc } from "@getpaseo/plugin";
+import type { PluginAgentCommandContext, PluginClientContext } from "@getpaseo/plugin/client";
 import { btwAsk } from "../shared/contracts";
-import { messages } from "./messages";
+import { btwSettingsDefinition, btwUiLanguageSchema } from "../shared/settings";
+import { getMessages, messages } from "./messages";
 import { BtwPanel } from "./panel";
 import { BtwSettingsScreen } from "./settings";
+
+const settingsRead = settingsRpc(btwSettingsDefinition.id).read;
+
+async function readCommandMessages(rpc: PluginAgentCommandContext["rpc"]): Promise<typeof messages> {
+  try {
+    const state = await rpc(settingsRead, {});
+    if (state.status === "ready" && state.values && typeof state.values === "object" && "uiLanguage" in state.values) {
+      const parsed = btwUiLanguageSchema.safeParse(state.values.uiLanguage);
+      if (parsed.success) return getMessages(parsed.data);
+    }
+  } catch {
+    // An unavailable settings read should not block a slash command.
+  }
+  return messages;
+}
 
 /**
  * Registers every client contribution. Persistent labels use message
  * references, so the host resolves them in the app's language and re-renders
  * them live when the language changes — no re-registration needed. Transient
- * text inside callbacks resolves through context.i18n.t at invocation time.
+ * text inside callbacks resolves at invocation time, with the Sidechat preference where applicable.
  */
 export function registerUi(context: PluginClientContext): () => void {
   const cleanups: Array<() => void> = [];
@@ -27,12 +44,12 @@ export function registerUi(context: PluginClientContext): () => void {
     context.addSlashCommand({
       name: "btw",
       description: messages.message("commands.btwDescription"),
-      argumentHint: "<question>",
+      argumentHint: messages.message("commands.btwArgumentHint"),
       context: "agent",
       async onSubmit({ args, agent, rpc, openPanel }) {
         const question = args.trim();
         if (!question) {
-          throw new Error(context.i18n.t(messages, "commands.btwUsage"));
+          throw new Error(context.i18n.t(await readCommandMessages(rpc), "commands.btwUsage"));
         }
         await rpc(btwAsk, { agentId: agent.id, question, locale: context.i18n.locale });
         openPanel("sidechat", { location: "explorer" });
@@ -44,12 +61,12 @@ export function registerUi(context: PluginClientContext): () => void {
     context.addSlashCommand({
       name: "side",
       description: messages.message("commands.sideDescription"),
-      argumentHint: "<task>",
+      argumentHint: messages.message("commands.sideArgumentHint"),
       context: "agent",
       async onSubmit({ args, agent, rpc, openPanel }) {
         const question = args.trim();
         if (!question) {
-          throw new Error(context.i18n.t(messages, "commands.sideUsage"));
+          throw new Error(context.i18n.t(await readCommandMessages(rpc), "commands.sideUsage"));
         }
         await rpc(btwAsk, { agentId: agent.id, question, mode: "work", locale: context.i18n.locale });
         openPanel("sidechat", { location: "explorer" });
@@ -61,7 +78,7 @@ export function registerUi(context: PluginClientContext): () => void {
     context.addSlashCommand({
       name: "fork",
       description: messages.message("commands.forkDescription"),
-      argumentHint: "[first prompt]",
+      argumentHint: messages.message("commands.forkArgumentHint"),
       context: "agent",
       async onSubmit({ args, agent, paseo }) {
         const page = await paseo.agents

@@ -2,15 +2,15 @@ import { type PluginSurfaceProps, useSettings, useTranslation } from "@getpaseo/
 import { SettingsInput, SettingsSection, SettingsSelect, SettingsSwitch } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { btwSettingsDefinition, type BtwSettings, type ColorMode } from "../shared/settings";
+import { btwSettingsDefinition, type BtwSettings, type BtwUiLanguage, type ColorMode } from "../shared/settings";
 import { MarkdownView } from "./markdown";
-import { messages } from "./messages";
+import { getMessages } from "./messages";
 
 const COLOR_MODES: readonly ColorMode[] = ["default", "accent", "muted", "success", "warning", "danger"];
 
 export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
   const settings = useSettings(btwSettingsDefinition);
-  const { t } = useTranslation(messages);
+  const { t } = useTranslation(getMessages(settings.status === "ready" ? settings.values.uiLanguage : "auto"));
   const [idleText, setIdleText] = useState<string | null>(null);
   const [contextText, setContextText] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,6 +74,18 @@ export function BtwSettingsScreen({ theme, layout }: PluginSurfaceProps) {
   return (
     <View style={styles.screen}>
       <SettingsSection title={t("settings.appearanceSection")} info={t("settings.appearanceInfo")}>
+        <SettingsSelect<BtwUiLanguage>
+          label={t("settings.uiLanguageLabel")}
+          hint={t("settings.uiLanguageHint")}
+          value={values?.uiLanguage ?? "auto"}
+          options={[
+            { label: t("settings.uiLanguageAuto"), value: "auto" },
+            { label: "English", value: "en" },
+            { label: "简体中文", value: "zh-CN" },
+          ]}
+          onValueChange={(value) => save({ uiLanguage: value })}
+          disabled={!ready}
+        />
         <SettingsSwitch
           label={t("settings.customMarkdownSwitch")}
           hint={t("settings.customMarkdownHint")}
