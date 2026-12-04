@@ -12,7 +12,7 @@ export const btwSettingsDefinition = defineSettings({
   scope: "host",
   version: 9,
   schema: z.object({
-    uiLanguage: btwUiLanguageSchema.default("auto"),
+    uiLanguage: btwUiLanguageSchema.default("auto").catch("auto"),
     autoArchive: z.boolean().default(false),
     idleMinutes: z.number().int().min(1).max(1440).default(10),
     contextMessages: z.number().int().min(1).max(50).default(8),
