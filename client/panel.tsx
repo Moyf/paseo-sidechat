@@ -41,7 +41,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   const statusRpc = useRpc(btwStatus);
   const clearRpc = useRpc(btwClear);
   const settings = useSettings(btwSettingsDefinition);
-  const { t, locale } = useTranslation(getMessages(settings.status === "ready" ? settings.values.uiLanguage : "auto"));
+  const { t } = useTranslation(getMessages(settings.status === "ready" ? settings.values.uiLanguage : "auto"));
   const useCustomMarkdown = settings.status === "ready" && settings.values.useCustomMarkdown;
 
   const agent = useAgent(agentId, (value) => ({
@@ -358,7 +358,6 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
         model: selectedModel ?? undefined,
         mode: askMode,
         threadId: replyTarget ?? undefined,
-        locale,
         workTitlePrefix: askMode === "work" ? t("commands.workTitlePrefix") : undefined,
       });
       await refresh();
@@ -366,7 +365,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
       setAskError(error instanceof Error ? error.message : String(error));
       setInput(question);
     }
-  }, [input, askRpc, agentId, selectedModel, askMode, replyTarget, locale, t, refresh]);
+  }, [input, askRpc, agentId, selectedModel, askMode, replyTarget, t, refresh]);
 
   const clear = useCallback(async () => {
     const targetThreadId =

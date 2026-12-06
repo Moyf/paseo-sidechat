@@ -45,29 +45,10 @@ function describe(tag: string): string {
   return LANGUAGE_NAMES[tag] ?? `the language with locale tag "${tag}"`;
 }
 
-/**
- * Picks the language for the answer. An explicit `PASEO_SIDECHAT_LANGUAGE`
- * wins, then the locale the client app reported (the app's language), then the
- * daemon's own environment locale, then English. Reading the environment here
- * keeps the panel, the `/btw` command and any future caller consistent.
- */
+/** Only an explicit daemon setting overrides the question's language. */
 export function resolveResponseLanguage(
-  preferred?: string,
   env: Readonly<Record<string, string | undefined>> = process.env,
-): ResponseLanguage {
-  const firstLanguage = env.LANGUAGE?.split(":")[0];
-  const candidates = [
-    env.PASEO_SIDECHAT_LANGUAGE,
-    preferred,
-    env.LC_ALL,
-    env.LC_MESSAGES,
-    env.LANG,
-    firstLanguage,
-  ];
-  for (const candidate of candidates) {
-    if (candidate === undefined) continue;
-    const tag = normalizeTag(candidate);
-    if (tag !== undefined) return { tag, name: describe(tag) };
-  }
-  return { tag: "en", name: LANGUAGE_NAMES.en! };
+): ResponseLanguage | undefined {
+  const tag = normalizeTag(env.PASEO_SIDECHAT_LANGUAGE ?? "");
+  return tag === undefined ? undefined : { tag, name: describe(tag) };
 }

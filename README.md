@@ -21,7 +21,7 @@ The plugin's daemon-side code reads the main agent's recent timeline messages as
 
 In Side Chat settings, choose **Follow Paseo** (default), **English**, or **简体中文**. Follow Paseo supports English, Korean, and Simplified Chinese and falls back to English for other app languages. The choice affects the panel, settings, command feedback, and labels generated when creating a `/side` work thread or a `/fork` session. It does not rename existing threads or translate transcript content.
 
-Labels shown by Paseo itself (the tab, Command Center entries, and slash autocomplete) still follow the app language. When a new side-chat thread starts, the agent is asked to answer in the app language unless `PASEO_SIDECHAT_LANGUAGE` is set on the daemon. The Side Chat interface setting does not change this.
+Labels shown by Paseo itself (the tab, Command Center entries, and slash autocomplete) still follow the app language. When a new side-chat thread starts, the agent is asked to answer in the language of the question, or in another language if requested in the question. Set `PASEO_SIDECHAT_LANGUAGE` on the daemon to override this. Neither the app nor the Side Chat interface language affects the answer language.
 
 ## Development
 

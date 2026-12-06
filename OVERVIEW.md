@@ -33,7 +33,7 @@ The main agent never receives a message, and nothing is appended to its timeline
 
 **Follow Paseo** (default) uses the app language for Side Chat text in the panel, settings, and command feedback. It supports English, Korean, and Simplified Chinese, with English as the fallback. Choose **English** or **简体中文** to keep Side Chat text in that language. New `/side` work titles and `/fork` labels are generated in the selected language; existing titles and transcript content are unchanged.
 
-The tab, Command Center entries, and slash autocomplete are shown by Paseo and always follow the app language. When a new side-chat thread starts, the agent is asked to answer in the app language unless `PASEO_SIDECHAT_LANGUAGE` is set on the daemon. Changing the Side Chat interface language does not change the answer language.
+The tab, Command Center entries, and slash autocomplete are shown by Paseo and always follow the app language. When a new side-chat thread starts, the agent is asked to answer in the language of the question, or in another language if requested in the question. Set `PASEO_SIDECHAT_LANGUAGE` on the daemon to override this. Neither the app nor the Side Chat interface language affects the answer language.
 
 ## Settings
 

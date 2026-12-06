@@ -51,7 +51,7 @@ export function registerUi(context: PluginClientContext): () => void {
         if (!question) {
           throw new Error(context.i18n.t(await readCommandMessages(rpc), "commands.btwUsage"));
         }
-        await rpc(btwAsk, { agentId: agent.id, question, locale: context.i18n.locale });
+        await rpc(btwAsk, { agentId: agent.id, question });
         openPanel("sidechat", { location: "explorer" });
       },
     }),
@@ -73,7 +73,6 @@ export function registerUi(context: PluginClientContext): () => void {
           agentId: agent.id,
           question,
           mode: "work",
-          locale: context.i18n.locale,
           workTitlePrefix: context.i18n.t(commandMessages, "commands.workTitlePrefix"),
         });
         openPanel("sidechat", { location: "explorer" });

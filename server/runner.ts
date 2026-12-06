@@ -137,11 +137,10 @@ export function reapOnce(paseo: PaseoApi): void {
 export function startQuestion(
   entry: QuestionEntry,
   paseo: PaseoApi,
-  locale?: string,
   workTitlePrefix?: string,
 ): void {
   boundPaseo = paseo;
-  void runQuestion(entry, paseo, locale, workTitlePrefix).catch((error) => {
+  void runQuestion(entry, paseo, workTitlePrefix).catch((error) => {
     console.error("[btw] question runner crashed", entry.id, error);
     entry.status = "error";
     entry.error = error instanceof Error ? error.message : String(error);
@@ -153,7 +152,6 @@ export function startQuestion(
 async function runQuestion(
   entry: QuestionEntry,
   paseo: PaseoApi,
-  locale?: string,
   workTitlePrefix?: string,
 ): Promise<void> {
   entry.status = "running";
@@ -206,7 +204,6 @@ async function runQuestion(
             model,
             main.currentModeId ?? null,
             entry,
-            locale,
             workTitlePrefix,
           );
         }
@@ -318,12 +315,11 @@ async function startThread(
   model: string,
   mainModeId: string | null,
   entry: QuestionEntry,
-  locale?: string,
   workTitlePrefix?: string,
 ): Promise<void> {
   const work = entry.mode === "work";
   const context = await buildContext(paseo, entry.agentId, activeSettings.contextMessages);
-  const prompt = buildPrompt(context, entry.question, entry.mode, resolveResponseLanguage(locale));
+  const prompt = buildPrompt(context, entry.question, entry.mode, resolveResponseLanguage());
   const modeId = work ? mainModeId ?? undefined : await pickPlanMode(paseo, provider);
   const prefix = work ? workTitlePrefix ?? "[side]" : "[btw]";
 
