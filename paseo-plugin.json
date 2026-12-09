@@ -8,6 +8,10 @@
   "description": "Side chats for agent sessions: /btw asks, /side works, /fork clones. Answers never touch the main session.",
   "name": "Side Chat",
   "translations": {
+    "ko": {
+      "name": "사이드 채팅",
+      "description": "에이전트 세션용 사이드 채팅: /btw 질문, /side 도구 작업, /fork 세션 복제. 메인 대화에는 영향을 주지 않습니다."
+    },
     "zh-CN": {
       "name": "侧聊",
       "description": "会话旁路聊天：/btw 提问、/side 干活、/fork 克隆会话平行探索；回答绝不写入主会话。"
