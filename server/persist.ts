@@ -28,6 +28,8 @@ export interface PersistedThread {
   model: string;
   mode: BtwMode;
   firstQuestion: string;
+  /** Missing in files written before follow-ups refreshed the main-session context. */
+  contextCursor?: { epoch: string; seq: number } | null;
 }
 
 export interface PersistedState {

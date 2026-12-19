@@ -10,15 +10,15 @@ Side conversations for Paseo agent sessions. While an agent is working, ask para
 
 A question is handled entirely by the plugin's daemon-side code:
 
-1. It reads the recent user and assistant messages from the agent's timeline as context.
+1. It reads context from the agent's timeline: the newest stretch of history in full (messages, thinking, tool calls with excerpts of their output), plus older user requests and assistant replies and the latest task list. It pages back from the newest entry, so a long turn of tool calls cannot push the user's request out of view.
 2. It creates a temporary agent in the same workspace (labelled `btw: side-question`, optionally attached to the main session as a parent) and asks it the question together with that context. Advice threads run in a plan or read-only mode when the provider offers one; work threads follow the session's mode.
 3. The panel polls for the answer and renders it as streaming markdown.
 
-Follow-up questions continue the same temporary agent, so each thread keeps its own Q&A history. Threads persist to disk and survive plugin and daemon reloads; threads can also attach to the main session and archive with it (plugin setting, on by default). Idle auto-archiving is optional and off by default.
+Follow-up questions continue the same temporary agent, so each thread keeps its own Q&A history. Each follow-up also carries what happened in the main session since the thread last read it. Threads persist to disk and survive plugin and daemon reloads; threads can also attach to the main session and archive with it (plugin setting, on by default). Idle auto-archiving is optional and off by default.
 
 While an answer is still being generated, sending another question steers the running side agent (Paseo's native steering) instead of queueing: the earlier answer freezes as generated so far, and the new question takes over the turn.
 
-The main agent never receives a message, and nothing is appended to its timeline. Questions, answers and side-thread identities are stored locally under `~/.paseo/plugin-data/paseo-sidechat/`. Prompt context (recent main-session messages) is sent to the side agent's provider, the same way the main session's own messages are.
+The main agent never receives a message, and nothing is appended to its timeline. Questions, answers and side-thread identities are stored locally under `~/.paseo/plugin-data/paseo-sidechat/`. Prompt context (recent main-session messages, thinking, and tool-call excerpts) is sent to the side agent's provider, the same way the main session's own content is.
 
 ## The panel
 
@@ -44,5 +44,5 @@ The main agent never receives a message, and nothing is appended to its timeline
 ## Known limits
 
 - Up to three side questions can run at the same time; each answer has a four minute timeout.
-- Context is capped both by message count (settings) and total characters; tool calls and reasoning items are not included.
+- Context is capped by characters: about 20,000 for the newest stretch of history and about 12,000 for older messages (their count comes from the settings). It reads back at most 1,000 timeline entries. File reads appear as paths only; file contents are not copied.
 - The last 50 questions are kept overall, across all sessions.

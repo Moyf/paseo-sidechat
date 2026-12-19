@@ -1,8 +1,21 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { btwAsk } from "../shared/contracts";
+import { collectHistory, renderHistory } from "../shared/transcript";
 import { messages } from "./messages";
 import { BtwPanel } from "./panel";
 import { BtwSettingsScreen } from "./settings";
+
+// /fork copies the conversation as far back as 2000 rows: every message that fits, plus the
+// newest steps so the fork knows what the original session already did.
+const FORK_READ = { pageRows: 100, maxPages: 20, wantMessages: Number.POSITIVE_INFINITY };
+const FORK_RENDER = {
+  maxMessages: 400,
+  maxMessageChars: 8000,
+  messageBudget: 80000,
+  activityBudget: 40000,
+  maxThoughtChars: 2000,
+  maxOutputChars: 1200,
+};
 
 /**
  * Registers every client contribution. Persistent labels use message
@@ -64,18 +77,11 @@ export function registerUi(context: PluginClientContext): () => void {
       argumentHint: "[first prompt]",
       context: "agent",
       async onSubmit({ args, agent, paseo }) {
-        const page = await paseo.agents
-          .ref(agent.id)
-          .timeline.refetch({ direction: "tail", limit: 200, projection: "canonical" });
+        const handle = paseo.agents.ref(agent.id);
+        const history = await collectHistory((request) => handle.timeline.refetch(request), FORK_READ);
+        const transcript = renderHistory(history.entries, { ...FORK_RENDER, hasOlder: history.hasOlder });
         const lines: string[] = [context.i18n.t(messages, "commands.forkIntro", { title: agent.title ?? agent.id })];
-        for (const entry of page.entries) {
-          const item = entry.item;
-          if (item.type === "user_message") {
-            lines.push(`User: ${item.text}`);
-          } else if (item.type === "assistant_message") {
-            lines.push(`Assistant: ${item.text}`);
-          }
-        }
+        if (transcript.text) lines.push(transcript.text);
         await paseo.workspaces.ref(agent.workspaceId).agents.create({
           config: {
             provider: agent.model ? `${agent.provider}/${agent.model}` : agent.provider,

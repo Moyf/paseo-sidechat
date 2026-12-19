@@ -74,7 +74,10 @@ export default function contribute(server: PluginServerContext) {
   void settings.read().then(applySettingsState).catch(() => {});
   settings.subscribe((state) => applySettingsState(state));
 
-  server.handle(btwAsk, (input, { paseo }) => {
+  server.handle(btwAsk, async (input, { paseo }) => {
+    // load saved threads first: otherwise the first /btw after a reload starts a fresh
+    // history that overwrites the saved one, and the reaper archives the saved threads
+    await ensureLoaded();
     if (runningCount() >= MAX_RUNNING) {
       // language-neutral code; the panel translates it for display
       throw new Error("SIDECHAT_TOO_MANY_RUNNING");
