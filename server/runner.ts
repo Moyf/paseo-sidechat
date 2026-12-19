@@ -9,7 +9,7 @@ import {
   scheduleSave,
   setThread,
 } from "./store";
-import { buildContext, buildPrompt } from "./context";
+import { buildContext, buildFollowUpPrompt, buildPrompt, questionBlock } from "./context";
 import { resolveResponseLanguage } from "./locale";
 
 type PaseoApi = PluginHandlerContext["paseo"];
@@ -62,14 +62,16 @@ async function pollAnswer(handle: AgentHandle, entry: QuestionEntry): Promise<vo
     const page = await handle.timeline.refetch({ direction: "tail", limit: 60 });
     const items = page.entries.map((timelineEntry) => timelineEntry.item);
     // attribute assistant text to this question: everything after its own user
-    // message, stopping at the next one (a steered question takes over there)
+    // message, stopping at the next one (a steered question takes over there).
+    // Prompts that carry main-session context hold the question in a <question> block.
+    const block = questionBlock(entry.question);
     let anchor = -1;
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i];
-      if (item.type === "user_message" && item.text === entry.question) anchor = i;
+      if (item.type === "user_message" && (item.text === entry.question || item.text.includes(block))) anchor = i;
     }
     if (anchor === -1) {
-      // startThread wraps the question in a bigger prompt; fall back to the last user message
+      // fall back to the last user message
       for (let i = items.length - 1; i >= 0; i -= 1) {
         if (items[i].type === "user_message") {
           anchor = i;
@@ -210,7 +212,20 @@ async function runQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: strin
   }
 }
 
-/** Follow-up: the thread's temp agent keeps its own Q&A history, so just send the new question. */
+/**
+ * The text a follow-up sends: what changed in the main session since the thread last read it,
+ * then the question. A thread without a saved position gets the full recent history.
+ */
+async function followUpPrompt(paseo: PaseoApi, thread: ThreadState, entry: QuestionEntry): Promise<string> {
+  const context = await buildContext(paseo, thread.agentId, activeSettings.contextMessages, thread.contextCursor);
+  if (context.cursor) {
+    thread.contextCursor = context.cursor;
+    scheduleSave();
+  }
+  return buildFollowUpPrompt(context, entry.question);
+}
+
+/** Follow-up: the thread's temp agent keeps its own Q&A history; send the question with what changed since. */
 async function continueThread(paseo: PaseoApi, thread: ThreadState, entry: QuestionEntry): Promise<void> {
   thread.busy = true;
   thread.turnEntryId = entry.id;
@@ -222,8 +237,9 @@ async function continueThread(paseo: PaseoApi, thread: ThreadState, entry: Quest
   entry.tempAgentId = thread.id;
   const handle = paseo.agents.ref(thread.id);
   try {
+    const prompt = await followUpPrompt(paseo, thread, entry);
     console.log(`[btw] follow-up ${entry.id} in thread ${thread.id}`);
-    await settleTurn(handle.run(entry.question, { timeoutMs: ANSWER_TIMEOUT_MS }), handle, entry);
+    await settleTurn(handle.run(prompt, { timeoutMs: ANSWER_TIMEOUT_MS }), handle, entry);
   } catch (error) {
     // the temp agent may be gone (archived by user, closed with daemon, ...)
     entry.status = "error";
@@ -262,8 +278,9 @@ async function steerThread(paseo: PaseoApi, thread: ThreadState, entry: Question
   thread.turnEntryId = entry.id;
   const handle = paseo.agents.ref(thread.id);
   try {
+    const prompt = await followUpPrompt(paseo, thread, entry);
     console.log(`[btw] steer ${entry.id} into thread ${thread.id}`);
-    await handle.send(entry.question, { activeTurnBehavior: "steer" });
+    await handle.send(prompt, { activeTurnBehavior: "steer" });
   } catch (error) {
     entry.status = "error";
     entry.error = error instanceof Error ? error.message : String(error);
@@ -303,7 +320,7 @@ async function startThread(
 ): Promise<void> {
   const work = entry.mode === "work";
   const context = await buildContext(paseo, entry.agentId, activeSettings.contextMessages);
-  const prompt = buildPrompt(context, entry.question, entry.mode, resolveResponseLanguage(locale));
+  const prompt = buildPrompt(context.text, entry.question, entry.mode, resolveResponseLanguage(locale));
   const modeId = work ? mainModeId ?? undefined : await pickPlanMode(paseo, provider);
   const prefix = work ? "[btw·干活]" : "[btw]";
 
@@ -330,6 +347,7 @@ async function startThread(
     busy: true,
     turnEntryId: entry.id,
     archiveTimer: null,
+    contextCursor: context.cursor,
   };
   setThread(thread);
   console.log(`[btw] ${work ? "work" : "advice"} thread ${handle.id} created for question ${entry.id}`);

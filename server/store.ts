@@ -1,4 +1,5 @@
 import type { BtwMode, BtwQuestion } from "../shared/contracts";
+import type { TimelineCursorLike } from "../shared/transcript";
 import { loadState, saveState, type PersistedState } from "./persist";
 
 export interface QuestionEntry extends BtwQuestion {
@@ -18,6 +19,14 @@ export interface ThreadState {
   /** The question that currently owns the running turn; null when idle. In-memory only. */
   turnEntryId: string | null;
   archiveTimer: ReturnType<typeof setTimeout> | null;
+  /** The newest main-session position this thread has seen; follow-ups send what is newer. */
+  contextCursor: TimelineCursorLike | null;
+}
+
+function parseCursor(value: unknown): TimelineCursorLike | null {
+  if (value === null || typeof value !== "object") return null;
+  const { epoch, seq } = value as { epoch?: unknown; seq?: unknown };
+  return typeof epoch === "string" && typeof seq === "number" && Number.isFinite(seq) ? { epoch, seq } : null;
 }
 
 const MAX_QUESTIONS_PER_AGENT = 50;
@@ -83,6 +92,8 @@ export function ensureLoaded(): Promise<void> {
         busy: false,
         turnEntryId: null,
         archiveTimer: null,
+        // threads saved before this field existed get a full context on their next follow-up
+        contextCursor: parseCursor(t.contextCursor),
       });
     }
     seq = order.length;
@@ -123,6 +134,7 @@ function persistSnapshot(): PersistedState {
       model: thread.model,
       mode: thread.mode,
       firstQuestion: thread.firstQuestion,
+      contextCursor: thread.contextCursor,
     })),
   };
 }
