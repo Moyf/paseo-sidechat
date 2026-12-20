@@ -297,12 +297,13 @@ export function closeAllThreads(agentId: string): string[] {
 
 export function listOpenThreads(
   agentId: string,
-): Array<{ id: string; mode: BtwMode; model: string | null; firstQuestion: string }> {
+): Array<{ id: string; mode: BtwMode; provider: string; model: string | null; firstQuestion: string }> {
   return [...threads.values()]
     .filter((thread) => thread.agentId === agentId)
     .map((thread) => ({
       id: thread.id,
       mode: thread.mode,
+      provider: thread.provider,
       model: thread.model || null,
       firstQuestion: thread.firstQuestion,
     }));

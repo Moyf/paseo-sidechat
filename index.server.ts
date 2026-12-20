@@ -74,7 +74,8 @@ export default function contribute(server: PluginServerContext) {
   void settings.read().then(applySettingsState).catch(() => {});
   settings.subscribe((state) => applySettingsState(state));
 
-  server.handle(btwAsk, (input, { paseo }) => {
+  server.handle(btwAsk, async (input, { paseo }) => {
+    await ensureLoaded();
     if (runningCount() >= MAX_RUNNING) {
       // language-neutral code; the panel translates it for display
       throw new Error("SIDECHAT_TOO_MANY_RUNNING");
@@ -87,7 +88,7 @@ export default function contribute(server: PluginServerContext) {
       input.threadId ?? null,
     );
     reapOnce(paseo);
-    startQuestion(entry, paseo, input.locale);
+    startQuestion(entry, paseo, input.locale, input.settings);
     return { questionId: entry.id };
   });
 

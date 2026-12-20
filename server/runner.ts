@@ -1,4 +1,8 @@
 import type { PluginHandlerContext } from "@getpaseo/plugin/server";
+import type { DraftSettings } from "../shared/contracts";
+import { modelConfig } from "../shared/model-config";
+import { resolvePermissionMode } from "../shared/permission-mode";
+import { sideSource } from "../shared/provider-selection";
 import type { QuestionEntry, ThreadState } from "./store";
 import {
   closeThread,
@@ -89,19 +93,6 @@ async function pollAnswer(handle: AgentHandle, entry: QuestionEntry): Promise<vo
   }
 }
 
-async function pickPlanMode(paseo: PaseoApi, provider: string): Promise<string | undefined> {
-  try {
-    const result = await paseo.providers.listModes(provider);
-    const modes = result.modes ?? [];
-    const plan = modes.find(
-      (mode) => /plan|read/i.test(mode.id) || /plan|read/i.test(mode.label),
-    );
-    return plan?.id;
-  } catch {
-    return undefined;
-  }
-}
-
 async function archiveTemp(paseo: PaseoApi, tempId: string): Promise<void> {
   try {
     await paseo.agents.ref(tempId).archive();
@@ -134,9 +125,9 @@ export function reapOnce(paseo: PaseoApi): void {
   void reapStaleThreads(paseo);
 }
 
-export function startQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: string): void {
+export function startQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: string, settings?: DraftSettings): void {
   boundPaseo = paseo;
-  void runQuestion(entry, paseo, locale).catch((error) => {
+  void runQuestion(entry, paseo, locale, settings).catch((error) => {
     console.error("[btw] question runner crashed", entry.id, error);
     entry.status = "error";
     entry.error = error instanceof Error ? error.message : String(error);
@@ -145,53 +136,33 @@ export function startQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: st
   });
 }
 
-async function runQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: string): Promise<void> {
+async function runQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: string, settings?: DraftSettings): Promise<void> {
   entry.status = "running";
   try {
-    const mainRef = await paseo.agents.ref(entry.agentId).refresh();
-    if (!mainRef) {
-      throw new Error("SIDECHAT_MAIN_GONE");
-    }
-    const main = mainRef.agent;
-    if (!main.workspaceId) {
-      throw new Error("SIDECHAT_NO_WORKSPACE");
-    }
-    const provider = main.provider;
-    const model = entry.requestedModel ?? main.model ?? "";
-    entry.model = model || null;
-
-    if (entry.threadTarget) {
-      const thread = getThreadById(entry.agentId, entry.threadTarget);
-      if (!thread) {
-        throw new Error("SIDECHAT_THREAD_GONE");
+    // An existing lane owns its configuration, even after a main model change or reload.
+    const thread = entry.threadTarget
+      ? getThreadById(entry.agentId, entry.threadTarget)
+      : getThread(entry.agentId, entry.mode);
+    if (entry.threadTarget && !thread) throw new Error("SIDECHAT_THREAD_GONE");
+    if (thread) {
+      // A different panel may have created this lane while this draft was open.
+      // Never route an explicit draft choice to a different agent.
+      if (settings?.provider || settings?.modeId || entry.requestedModel || settings?.thinkingOptionId || settings?.options) {
+        throw new Error("SIDECHAT_MODE_STALE");
       }
       entry.mode = thread.mode;
       entry.model = thread.model || null;
-      if (thread.busy) {
-        await steerThread(paseo, thread, entry);
-      } else {
-        await continueThread(paseo, thread, entry);
-      }
+      if (thread.busy) await steerThread(paseo, thread, entry);
+      else await continueThread(paseo, thread, entry);
     } else {
-      const existing = getThread(entry.agentId, entry.mode);
-      if (existing && existing.busy) {
-        // a turn is running: steer the side agent instead of queueing
-        await steerThread(paseo, existing, entry);
-      } else {
-        const reusable =
-          existing &&
-          existing.provider === provider &&
-          existing.model === (model || "");
-        if (existing && reusable) {
-          await continueThread(paseo, existing, entry);
-        } else {
-          if (existing) {
-            closeThread(entry.agentId, entry.mode);
-            await archiveTemp(paseo, existing.id);
-          }
-          await startThread(paseo, main.workspaceId, provider, model, main.currentModeId ?? null, entry, locale);
-        }
-      }
+      const main = (await paseo.agents.ref(entry.agentId).refresh())?.agent;
+      if (!main) throw new Error("SIDECHAT_MAIN_GONE");
+      if (!main.workspaceId) throw new Error("SIDECHAT_NO_WORKSPACE");
+      const { source, model } = await sideSource(paseo.providers, main, settings?.provider, entry.requestedModel);
+      entry.model = model || null;
+      const modeId = await resolvePermissionMode(paseo.providers, source, settings?.modeId);
+      const config = await modelConfig(paseo, source, model, { ...settings, modeId });
+      await startThread(paseo, main.workspaceId, source.provider, model, modeId, config, entry, locale);
     }
   } catch (error) {
     entry.status = "error";
@@ -222,6 +193,9 @@ async function continueThread(paseo: PaseoApi, thread: ThreadState, entry: Quest
   entry.tempAgentId = thread.id;
   const handle = paseo.agents.ref(thread.id);
   try {
+    // The side composer can change the model without replacing the thread.
+    const snapshot = await handle.refresh().catch(() => null);
+    if (snapshot?.agent.model) thread.model = entry.model = snapshot.agent.model;
     console.log(`[btw] follow-up ${entry.id} in thread ${thread.id}`);
     await settleTurn(handle.run(entry.question, { timeoutMs: ANSWER_TIMEOUT_MS }), handle, entry);
   } catch (error) {
@@ -297,19 +271,19 @@ async function startThread(
   workspaceId: string,
   provider: string,
   model: string,
-  mainModeId: string | null,
+  modeId: string | undefined,
+  config: Awaited<ReturnType<typeof modelConfig>>,
   entry: QuestionEntry,
   locale?: string,
 ): Promise<void> {
   const work = entry.mode === "work";
   const context = await buildContext(paseo, entry.agentId, activeSettings.contextMessages);
   const prompt = buildPrompt(context, entry.question, entry.mode, resolveResponseLanguage(locale));
-  const modeId = work ? mainModeId ?? undefined : await pickPlanMode(paseo, provider);
   const prefix = work ? "[btw·干活]" : "[btw]";
 
   const handle = await paseo.workspaces.ref(workspaceId).agents.create({
     config: {
-      provider: model ? `${provider}/${model}` : provider,
+      ...config,
       ...(modeId ? { modeId } : {}),
     },
     title: `${prefix} ${truncateQuestion(entry.question)}`,

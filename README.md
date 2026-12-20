@@ -9,13 +9,13 @@ Paseo plugin: `/btw <question>` — ask a side question from the context of the 
 - In any agent composer, type `/btw <question>`. The panel opens and the answer streams in as markdown.
 - Or open the btw panel from the Command Center (Ctrl+K) and ask from the input box at the bottom.
 - The panel header shows the agent session it belongs to; press it to jump to that agent.
-- The model picker lists the session provider's models; the default follows the main session.
+- New chats copy the main session's model settings and permission mode once. Use the model picker below the input to adjust them independently. Switching providers uses the new provider's defaults.
 - Press Reply on any answer to lock follow-ups into that thread; the header shows the lock, and ✕ releases it.
 - Clear wipes the panel's question history.
 
 ## How it works
 
-The plugin's daemon-side code reads the main agent's recent timeline messages as context, spawns a `[btw]`-prefixed temporary agent in the same workspace (plan/read-only mode when available, no tools), streams the answer back to the panel. Follow-ups continue the same temporary agent, so each btw thread keeps its own Q&A history; threads stay open until you press Clear or the plugin/daemon reloads (optional idle auto-archive in the plugin settings, off by default). The main agent's session and transcript are never written to.
+The plugin reads recent messages from the main agent and creates a `[btw]`-prefixed temporary agent in the same workspace. Ask requests a text-only answer without tool use, regardless of the selected permission mode. The answer streams back to the panel. Follow-ups continue the same temporary agent and keep its permissions even when the main session changes. The main session and its transcript stay untouched.
 
 ## Development
 

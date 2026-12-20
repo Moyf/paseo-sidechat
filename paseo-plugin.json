@@ -3,7 +3,7 @@
   "icon": "assets/icon.png",
   "media": ["assets/screenshot.png"],
   "requirements": {
-    "paseo": ">=0.14.0"
+    "paseo": ">=0.22.1"
   },
   "description": "Side chats for agent sessions: /btw asks, /side works, /fork clones. Answers never touch the main session.",
   "name": "Side Chat",
