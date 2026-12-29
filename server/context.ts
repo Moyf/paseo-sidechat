@@ -50,14 +50,16 @@ export async function buildContext(
   }
 }
 
-export function buildPrompt(context: string, question: string, mode: BtwMode, language: ResponseLanguage): string {
-  const answerIn = language.tag === "en" ? language.name : `${language.name} (${language.tag})`;
+export function buildPrompt(context: string, question: string, mode: BtwMode, language?: ResponseLanguage): string {
+  const languageInstruction = language
+    ? `Write the answer in ${language.tag === "en" ? language.name : `${language.name} (${language.tag})`}.`
+    : "Answer in the same language as the user's question, unless the question explicitly requests a different answer language.";
   const contextBlock = context
     ? `Here is the recent conversation in the main session, as background context for the answer:\n\n<context>\n${context}\n</context>\n\n`
     : "(The main session's context could not be read; answer from the question alone.)\n\n";
   const requirement =
     mode === "work"
-      ? `- Do this task or answer this problem directly. You may use tools when needed, but only do what is directly related, and keep changes minimal.\n- Write the answer in ${answerIn}. Keep code, file paths, commands, and quoted text unchanged. Markdown is allowed.`
-      : `- Answer this question in text only. Do not run tools, read or write files, or run commands.\n- Write the answer in ${answerIn}. Keep code, file paths, commands, and quoted text unchanged. Markdown is allowed.`;
-  return `${contextBlock}The user's side-chat question:\n\n<question>\n${question}\n</question>\n\nRequirements:\n${requirement}`;
+      ? "- Do this task or answer this problem directly. You may use tools when needed, but only do what is directly related, and keep changes minimal."
+      : "- Answer this question in text only. Do not run tools, read or write files, or run commands.";
+  return `${contextBlock}The user's side-chat question:\n\n<question>\n${question}\n</question>\n\nRequirements:\n${requirement}\n- ${languageInstruction} Keep code, file paths, commands, and quoted text unchanged. Markdown is allowed.`;
 }

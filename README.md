@@ -17,6 +17,12 @@ Paseo plugin: `/btw <question>` — ask a side question from the context of the 
 
 The plugin's daemon-side code reads the main agent's recent timeline messages as context, spawns a `[btw]`-prefixed temporary agent in the same workspace (plan/read-only mode when available, no tools), streams the answer back to the panel. Follow-ups continue the same temporary agent, so each btw thread keeps its own Q&A history; threads stay open until you press Clear or the plugin/daemon reloads (optional idle auto-archive in the plugin settings, off by default). The main agent's session and transcript are never written to.
 
+## Language
+
+In Side Chat settings, choose **Follow Paseo** (default), **English**, or **简体中文**. Follow Paseo supports English, Korean, and Simplified Chinese and falls back to English for other app languages. The choice affects the panel, settings, command feedback, and labels generated when creating a `/side` work thread or a `/fork` session. It does not rename existing threads or translate transcript content.
+
+Labels shown by Paseo itself (the tab, Command Center entries, and slash autocomplete) still follow the app language. When a new side-chat thread starts, the agent is asked to answer in the language of the question, or in another language if requested in the question. Set `PASEO_SIDECHAT_LANGUAGE` on the daemon to override this. Neither the app nor the Side Chat interface language affects the answer language.
+
 ## Development
 
 ```bash

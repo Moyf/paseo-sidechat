@@ -4,11 +4,15 @@ import { z } from "zod";
 export const colorModeSchema = z.enum(["default", "accent", "muted", "success", "warning", "danger"]);
 export type ColorMode = z.infer<typeof colorModeSchema>;
 
+export const btwUiLanguageSchema = z.enum(["auto", "en", "zh-CN"]);
+export type BtwUiLanguage = z.infer<typeof btwUiLanguageSchema>;
+
 export const btwSettingsDefinition = defineSettings({
   id: "btw-settings",
   scope: "host",
-  version: 8,
+  version: 9,
   schema: z.object({
+    uiLanguage: btwUiLanguageSchema.default("auto").catch("auto"),
     autoArchive: z.boolean().default(false),
     idleMinutes: z.number().int().min(1).max(1440).default(10),
     contextMessages: z.number().int().min(1).max(50).default(8),
@@ -19,7 +23,7 @@ export const btwSettingsDefinition = defineSettings({
     highlightColor: colorModeSchema.default("default"),
     highlightBgColor: colorModeSchema.default("accent"),
   }),
-  // v7 dropped the plugin-managed language override; v8 added useCustomMarkdown (default false) while preserving saved colors
+  // Drop the pre-v7 language override; uiLanguage controls plugin text only.
   migrate: (values) => {
     if (typeof values === "object" && values !== null && !Array.isArray(values) && "language" in values) {
       const { language: _dropped, ...rest } = values as Record<string, unknown>;

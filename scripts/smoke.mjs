@@ -45,7 +45,7 @@ async function main() {
   const beforeUserTexts = before.entries.filter((e) => e.item.type === "user_message").map((e) => e.item.text);
   console.log("main timeline user messages before btw:", beforeUserTexts.length);
 
-  // 2. build context (same logic as server/context.ts)
+  // 2. Build an independent Chinese prompt for this transport smoke.
   const page = await main.timeline.refetch({ direction: "tail", limit: 60 });
   const lines = [];
   for (const entry of page.entries) {

@@ -31,6 +31,7 @@
     "inputPlaceholder": "顺便问点什么…",
     "modelLabel": "模型：",
     "followMain": "跟随主会话{{detail}}",
+    "followMainModel": "（{{model}}）",
     "sessionDefault": "默认模型",
     "modelSearchPlaceholder": "搜索模型…",
     "modelNoResults": "没有匹配的模型",
@@ -39,14 +40,21 @@
   "commands": {
     "btwDescription": "旁路提问：基于当前会话上下文回答，不发送给主 agent",
     "btwUsage": "用法：/btw <问题>",
+    "btwArgumentHint": "<问题>",
     "sideDescription": "旁路执行：基于当前会话上下文，可使用工具完成小任务，不发送给主 agent",
     "sideUsage": "用法：/side <任务或问题>",
+    "sideArgumentHint": "<任务或问题>",
     "forkDescription": "分叉当前会话：克隆对话上下文到新会话平行探索，主会话不受影响",
     "forkUsage": "用法：/fork [首条指令]",
+    "forkArgumentHint": "[首条指令]",
+    "forkTitle": "分叉 · {{title}}",
+    "forkUserPrefix": "用户",
+    "forkAssistantPrefix": "助手",
     "forkIntro": "以下是你从中接续的原会话「{{title}}」的完整对话记录。原会话仍在独立推进，与此会话互不影响。",
     "forkTranscriptTitle": "原会话转录 · {{title}}",
     "openPanel": "打开侧聊面板",
-    "openSettings": "打开侧聊设置"
+    "openSettings": "打开侧聊设置",
+    "workTitlePrefix": "[btw·干活]"
   },
   "errors": {
     "tooManyRunning": "已有太多 btw 问题在回答中，请稍后再问",
@@ -56,9 +64,13 @@
     "permissionWork": "旁路会话在等待权限确认，请在 Paseo 中找到该会话处理权限请求后重试",
     "permissionAdvice": "旁路会话在等待权限确认（它被要求不使用工具），已放弃",
     "timeout": "回答超时",
-    "abnormalEnd": "旁路会话异常结束（{{detail}}）"
+    "abnormalEnd": "旁路会话异常结束（{{detail}}）",
+    "interruptedByReload": "回答随插件重载中断，可重新提问"
   },
   "settings": {
+    "uiLanguageLabel": "侧聊语言",
+    "uiLanguageHint": "只更改侧聊文案，不影响新回答的语言。",
+    "uiLanguageAuto": "跟随 Paseo",
     "appearanceSection": "回答外观",
     "appearanceInfo": "只影响 btw 面板里的回答渲染，实时生效",
     "customMarkdownSwitch": "使用自定义 Markdown 渲染器",

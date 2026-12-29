@@ -31,6 +31,7 @@
     "inputPlaceholder": "Ask something on the side…",
     "modelLabel": "Model: ",
     "followMain": "Follow session{{detail}}",
+    "followMainModel": " ({{model}})",
     "sessionDefault": "session default",
     "modelSearchPlaceholder": "Search models…",
     "modelNoResults": "No matching models",
@@ -39,14 +40,21 @@
   "commands": {
     "btwDescription": "Side question answered from the current session's context; nothing is sent to the agent",
     "btwUsage": "Usage: /btw <question>",
+    "btwArgumentHint": "<question>",
     "sideDescription": "Side task with tools, based on the current session's context; nothing is sent to the agent",
     "sideUsage": "Usage: /side <task>",
+    "sideArgumentHint": "<task>",
     "forkDescription": "Fork this chat: clone the conversation into a parallel session; the original is untouched",
     "forkUsage": "Usage: /fork [first prompt]",
+    "forkArgumentHint": "[first prompt]",
+    "forkTitle": "Fork · {{title}}",
+    "forkUserPrefix": "User",
+    "forkAssistantPrefix": "Assistant",
     "forkIntro": "Below is the full transcript of \"{{title}}\", the session you are continuing. It keeps running on its own and neither session affects the other.",
     "forkTranscriptTitle": "Transcript · {{title}}",
     "openPanel": "Open the side chat panel",
-    "openSettings": "Open side chat settings"
+    "openSettings": "Open side chat settings",
+    "workTitlePrefix": "[side]"
   },
   "errors": {
     "tooManyRunning": "Too many btw questions are running, try again shortly",
@@ -56,9 +64,13 @@
     "permissionWork": "The side thread is waiting for permission approval. Handle its permission request in Paseo, then ask again",
     "permissionAdvice": "The side thread was asked for permission (it should use no tools); giving up",
     "timeout": "The answer timed out",
-    "abnormalEnd": "The side thread ended unexpectedly ({{detail}})"
+    "abnormalEnd": "The side thread ended unexpectedly ({{detail}})",
+    "interruptedByReload": "The answer was interrupted by a plugin reload. Ask again"
   },
   "settings": {
+    "uiLanguageLabel": "Sidechat language",
+    "uiLanguageHint": "Changes Sidechat text, not the language of new answers.",
+    "uiLanguageAuto": "Follow Paseo",
     "appearanceSection": "Answer appearance",
     "appearanceInfo": "How answers render inside the BTW panel, applied live",
     "customMarkdownSwitch": "Use custom Markdown renderer",

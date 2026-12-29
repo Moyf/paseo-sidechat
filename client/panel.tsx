@@ -7,7 +7,7 @@ import { z } from "zod";
 import { btwAsk, btwClear, btwStatus, btwModeSchema, type BtwMode, type BtwQuestion } from "../shared/contracts";
 import { btwSettingsDefinition } from "../shared/settings";
 import { MarkdownView } from "./markdown";
-import { messages } from "./messages";
+import { getMessages } from "./messages";
 
 interface ModelOption {
   id: string;
@@ -40,8 +40,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   const askRpc = useRpc(btwAsk);
   const statusRpc = useRpc(btwStatus);
   const clearRpc = useRpc(btwClear);
-  const { t, locale } = useTranslation(messages);
   const settings = useSettings(btwSettingsDefinition);
+  const { t } = useTranslation(getMessages(settings.status === "ready" ? settings.values.uiLanguage : "auto"));
   const useCustomMarkdown = settings.status === "ready" && settings.values.useCustomMarkdown;
 
   const agent = useAgent(agentId, (value) => ({
@@ -335,6 +335,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
           return t("errors.permissionAdvice");
         case "SIDECHAT_TIMEOUT":
           return t("errors.timeout");
+        case "SIDECHAT_INTERRUPTED_BY_RELOAD":
+          return t("errors.interruptedByReload");
         case "SIDECHAT_ABNORMAL_END":
           return t("errors.abnormalEnd", { detail });
         default:
@@ -356,14 +358,14 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
         model: selectedModel ?? undefined,
         mode: askMode,
         threadId: replyTarget ?? undefined,
-        locale,
+        workTitlePrefix: askMode === "work" ? t("commands.workTitlePrefix") : undefined,
       });
       await refresh();
     } catch (error) {
       setAskError(error instanceof Error ? error.message : String(error));
       setInput(question);
     }
-  }, [input, askRpc, agentId, selectedModel, askMode, replyTarget, refresh]);
+  }, [input, askRpc, agentId, selectedModel, askMode, replyTarget, t, refresh]);
 
   const clear = useCallback(async () => {
     const targetThreadId =
@@ -410,11 +412,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   const selectedModelLabel = selectedModel
     ? (models.find((m) => m.id === selectedModel)?.label ?? selectedModel)
     : agent?.model ?? t("panel.sessionDefault");
-  const followMainDetail = agent?.model
-    ? locale.startsWith("zh")
-      ? `（${agent.model}）`
-      : ` (${agent.model})`
-    : "";
+  const followMainDetail = agent?.model ? t("panel.followMainModel", { model: agent.model }) : "";
 
   return (
     <View style={styles.screen}>
