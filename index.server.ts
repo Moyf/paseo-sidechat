@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
 import { btwAsk, btwClear, btwStatus, type BtwMode, type BtwQuestion } from "./shared/contracts";
 import {
   addQuestion,
@@ -20,6 +20,8 @@ import { applySettings, boundApi, isAttachToMain, reapOnce, startQuestion } from
 import { btwSettingsDefinition } from "./shared/settings";
 
 const MAX_RUNNING = 3;
+
+type PaseoApi = PluginHandlerContext["paseo"];
 
 function toQuestion(entry: {
   id: string;
@@ -74,6 +76,12 @@ export default function contribute(server: PluginServerContext) {
   void settings.read().then(applySettingsState).catch(() => {});
   settings.subscribe((state) => applySettingsState(state));
 
+  // Since Paseo 0.23.0 a handler's `paseo` closes as soon as the handler returns, so
+  // work that outlives the RPC must use the plugin's own connection. Older daemons may
+  // not provide `server.paseo`; there the handler's `paseo` stays open.
+  const backgroundPaseo = (callerPaseo: PaseoApi): PaseoApi =>
+    (server as PluginServerContext & { paseo?: PaseoApi }).paseo ?? callerPaseo;
+
   server.handle(btwAsk, (input, { paseo }) => {
     if (runningCount() >= MAX_RUNNING) {
       // language-neutral code; the panel translates it for display
@@ -86,14 +94,15 @@ export default function contribute(server: PluginServerContext) {
       input.mode ?? "advice",
       input.threadId ?? null,
     );
-    reapOnce(paseo);
-    startQuestion(entry, paseo, input.locale);
+    const background = backgroundPaseo(paseo);
+    reapOnce(background);
+    startQuestion(entry, background, input.locale);
     return { questionId: entry.id };
   });
 
   server.handle(btwStatus, async (input, { paseo }) => {
     await ensureLoaded();
-    reapOnce(paseo);
+    reapOnce(backgroundPaseo(paseo));
     return {
       questions: listQuestionsForAgent(input.agentId).map(toQuestion),
       openThreads: listOpenThreads(input.agentId),
@@ -102,6 +111,7 @@ export default function contribute(server: PluginServerContext) {
 
   server.handle(btwClear, async (input, { paseo }) => {
     await ensureLoaded();
+    const background = backgroundPaseo(paseo);
     let cleared: number;
     if (input.threadId) {
       // archive one thread: drop its finished questions and retire its agent
@@ -109,12 +119,12 @@ export default function contribute(server: PluginServerContext) {
       const thread = getThreadById(input.agentId, input.threadId);
       if (thread && !thread.busy) {
         closeThread(input.agentId, thread.mode);
-        void paseo.agents.ref(thread.id).archive().catch(() => {});
+        void background.agents.ref(thread.id).archive().catch(() => {});
       }
     } else {
       cleared = clearQuestions(input.agentId);
       for (const threadId of closeAllThreads(input.agentId)) {
-        void paseo.agents.ref(threadId).archive().catch(() => {});
+        void background.agents.ref(threadId).archive().catch(() => {});
       }
     }
     await flushSave();
